@@ -1,71 +1,90 @@
-# 🏥 Medical Image Enhancement System
+# 📄 Document Image Enhancement System
 
-A complete local medical image enhancement system using Django REST Framework backend and React TypeScript frontend. All processing runs locally with Real-ESRGAN, OpenCV, and advanced image processing.
+Crystal-clear text enhancement for scanned documents using **Tesseract OCR + Text Redraw**. Converts blurry, low-quality scanned documents into sharp, readable text with pure black text on white background.
 
-## ✨ Features
+## ✨ Key Features
 
-- **Local Processing**: No cloud, no external APIs
-- **Real-ESRGAN Super-Resolution**: 2x upscaling with AI enhancement
-- **CLAHE Contrast Enhancement**: Medical-grade contrast optimization
-- **Bilateral Denoising**: Edge-preserving noise removal
-- **Modern UI**: React + TypeScript with drag-and-drop upload
-- **REST API**: 4 endpoints for image processing
-- **Database**: SQLite tracks all processed images
-- **GPU Support**: CUDA with CPU fallback
+### 🎯 Core Enhancement
+- **Tesseract OCR**: Extracts text from images with high accuracy
+- **Text Redraw**: Redraws text cleanly on white background
+- **3x Upscaling**: Enlarges images with Lanczos interpolation
+- **Pure Black & White**: Crystal clear text on white background
+- **Batch Processing**: Process multiple documents at once
+- **ZIP Download**: Download all enhanced images as ZIP
+
+### 🖥️ User Interface
+- **Single & Batch Modes**: Toggle between processing one or many images
+- **Precise Progress Bar**: Real-time progress with step tracking
+- **Per-Image Status**: See which images are done, processing, or failed
+- **Drag & Drop**: Easy file upload with preview
+- **Auto-Download**: ZIP automatically downloads when ready
+
+### 🔒 Privacy & Performance
+- **100% Local Processing**: No cloud, no external APIs
+- **Fast Processing**: ~5-10 seconds per document
+- **No Data Tracking**: Complete privacy
 - **Cross-Platform**: Windows, macOS, Linux
 
 ## 🚀 Quick Start
 
 ### Requirements
-- Python 3.13.7+
-- Node.js 16+
-- 4GB RAM (8GB+ recommended)
+- **Python**: 3.11.9+
+- **Node.js**: 16+
+- **Tesseract**: Required for OCR (install separately)
+- **RAM**: 4GB minimum (8GB recommended)
 
-### Backend Setup
+### 1️⃣ Install Tesseract (Windows)
+Download and install from: https://github.com/UB-Mannheim/tesseract/wiki
+```
+Default path: C:\Program Files\Tesseract-OCR
+```
+
+### 2️⃣ Backend Setup
 ```powershell
-cd d:\IE\backend
+cd backend
 python -m venv venv
 venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py runserver
+python manage.py runserver 3000
 ```
 
-### Frontend Setup (New Terminal)
+### 3️⃣ Frontend Setup (New Terminal)
 ```powershell
-cd d:\IE\frontend
+cd frontend
 npm install
-npm start
+npm run dev
 ```
 
-### Access
-- **Frontend**: http://localhost:3000
-- **Backend**: http://localhost:8000
-- **API**: http://localhost:8000/api/
+### 4️⃣ Open in Browser
+```
+http://localhost:3001
+```
 
-## 📋 API Endpoints
-
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/api/health/` | GET | Server status |
-| `/api/enhance/` | POST | Upload & enhance image |
-| `/api/images/` | GET | List processed images |
-| `/api/images/<id>/` | GET | Get image details |
-
-## 🎨 Enhancement Pipeline
+## 📊 Enhancement Pipeline
 
 ```
-Input Image
+Input Document
     ↓
-[1] Preprocessing (color normalization)
+[1] Preprocessing (format conversion)
     ↓
-[2] Denoising (bilateral filter)
+[2] Grayscale Conversion
     ↓
-[3] Contrast Enhancement (CLAHE)
+[3] 3x Upscaling (Lanczos)
     ↓
-[4] Super-Resolution (Real-ESRGAN 2x)
+[4] Light Denoising (bilateral filter)
     ↓
-Enhanced Output Image
+[5] Moderate Sharpening (unsharp mask)
+    ↓
+[6] Strong Contrast Boost (CLAHE)
+    ↓
+[7] Additional Sharpening (kernel filter)
+    ↓
+[8] Tesseract OCR (text extraction)
+    ↓
+[9] Text Redraw (clean black text)
+    ↓
+Enhanced Document (Pure Black & White)
 ```
 
 ## 📁 Project Structure
@@ -73,126 +92,222 @@ Enhanced Output Image
 ```
 IE/
 ├── backend/
-│   ├── backend/          # Django project
-│   ├── enhance_app/      # Image processing app
-│   ├── media/            # Processed images
+│   ├── enhance_app/
+│   │   ├── enhance_pipeline.py    # Main enhancement logic
+│   │   ├── views.py               # API endpoints
+│   │   ├── urls.py                # URL routing
+│   │   └── models.py              # Database models
+│   ├── backend/
+│   │   └── settings.py            # Django configuration
+│   ├── media/                     # Processed images
 │   ├── manage.py
 │   └── requirements.txt
 │
 └── frontend/
     ├── src/
-    │   ├── components/   # React components
-    │   ├── App.tsx
-    │   └── index.tsx
-    ├── public/
-    └── package.json
+    │   ├── components/
+    │   │   ├── UploadForm.tsx      # Upload interface
+    │   │   ├── EnhancedResult.tsx  # Result display
+    │   │   └── BatchProgress.tsx   # Progress tracking
+    │   ├── app/
+    │   │   └── page.tsx            # Main page
+    │   └── globals.css
+    ├── package.json
+    └── next.config.js
 ```
 
-## 🔧 Configuration
+## 🔌 API Endpoints
 
-### Backend (backend/backend/settings.py)
+### Single Image Enhancement
+```
+POST /api/enhance/
+Content-Type: multipart/form-data
+
+Response:
+{
+  "success": true,
+  "enhanced_image_url": "/media/enhanced/...",
+  "original_image_url": "/media/originals/...",
+  "processing_time": 7.5,
+  "original_filename": "document.png"
+}
+```
+
+### Batch Processing
+```
+POST /api/enhance-batch/
+Content-Type: multipart/form-data (multiple files)
+
+Response:
+{
+  "success": true,
+  "zip_url": "/media/batch/enhanced_images_xxx.zip",
+  "zip_filename": "enhanced_images_xxx.zip",
+  "total_processing_time": 45.2,
+  "results": [
+    {
+      "original_filename": "doc1.png",
+      "enhanced_filename": "doc1_enhanced.png",
+      "processing_time": 7.5,
+      "status": "success"
+    }
+  ]
+}
+```
+
+### Download Batch
+```
+GET /api/download-batch/<batch_id>/
+
+Returns: ZIP file download
+```
+
+### Health Check
+```
+GET /api/health/
+
+Response: { "status": "ok" }
+```
+
+## 🎨 Enhancement Parameters
+
+Edit `backend/enhance_app/enhance_pipeline.py` to customize:
+
+### Upscaling
 ```python
-CORS_ALLOWED_ORIGINS = ["http://localhost:3000"]
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+scale = 3  # Change to 2, 3, or 4
 ```
 
-### Frontend (frontend/src/App.tsx)
-```typescript
-const response = await fetch('http://localhost:8000/api/enhance/', {
-  method: 'POST',
-  body: formData,
-});
-```
-
-## 📊 Supported Formats
-
-- **Input**: JPG, PNG, BMP, TIFF (max 50MB)
-- **Output**: PNG (lossless)
-- **Recommended**: 512x512 to 2048x2048 pixels
-
-## 🔐 Security & Privacy
-
-✅ All processing runs locally on your device
-✅ No cloud, no external APIs
-✅ No tracking or analytics
-✅ Complete data privacy
-
-## 📈 Performance
-
-| Image Size | Time |
-|-----------|------|
-| 512x512 | 10-15s |
-| 1024x1024 | 30-45s |
-| 2048x2048 | 2-3min |
-
-*GPU (CUDA) is 2-3x faster*
-
-## ⚙️ Customization
-
-### Adjust Denoising
-Edit `backend/enhance_app/enhance_pipeline.py`:
+### Denoising
 ```python
-denoised = cv2.bilateralFilter(image_array, d=9, sigmaColor=75, sigmaSpace=75)
-# Increase sigmaColor/sigmaSpace for stronger denoising
+cv2.bilateralFilter(image_array, d=3, sigmaColor=20, sigmaSpace=20)
+# Increase sigma values for stronger denoising
 ```
 
-### Adjust Contrast
+### Sharpening
+```python
+cv2.addWeighted(image_array, 1.5, gaussian, -0.5, 0)
+# Increase first value (1.5) for more sharpening
+```
+
+### Contrast
 ```python
 clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
 # Increase clipLimit for more contrast
 ```
 
-### Adjust Super-Resolution
+### Text Redraw
 ```python
-output, _ = self.model.enhance(image_array, outscale=2, tile=400)
-# Change outscale to 3 or 4 for more upscaling
+font_scale = 0.8  # Larger = bigger text
+thickness = 2     # Larger = bolder text
 ```
+
+## 📊 Supported Formats
+
+| Format | Input | Output |
+|--------|-------|--------|
+| JPG | ✅ | ✅ |
+| PNG | ✅ | ✅ |
+| BMP | ✅ | ✅ |
+| TIFF | ✅ | ✅ |
+| Max Size | 50MB | - |
+| Quality | Any | 95% |
+
+## ⚡ Performance
+
+| Document Type | Time | Output |
+|--------------|------|--------|
+| Single page (A4) | 5-10s | Crystal clear |
+| 10 pages batch | 50-100s | ZIP download |
+| 50 pages batch | 5-10min | ZIP download |
+
+*Times vary based on image quality and size*
 
 ## 🐛 Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| Port 8000 in use | `python manage.py runserver 8001` |
-| Port 3000 in use | `PORT=3001 npm start` |
-| Module not found | `pip install -r requirements.txt` or `npm install` |
-| CORS error | Add frontend URL to `CORS_ALLOWED_ORIGINS` |
-| Out of memory | Reduce image size or close other apps |
+| Tesseract not found | Install from: https://github.com/UB-Mannheim/tesseract/wiki |
+| Port 3000 in use | Change in `manage.py runserver 3001` |
+| Port 3001 in use | Change in `frontend/.env` |
+| CORS error | Check `CORS_ALLOWED_ORIGINS` in settings.py |
+| Text still blurry | Increase `font_scale` and `thickness` in enhance_pipeline.py |
+| Out of memory | Process fewer images at once or close other apps |
 
-## 📝 Database
+## 🔐 Privacy & Security
 
-SQLite stores:
-- Original filename
-- File paths
-- Processing time
-- Timestamps
+✅ **100% Local Processing** - No data leaves your device
+✅ **No Cloud APIs** - Everything runs locally
+✅ **No Tracking** - No analytics or telemetry
+✅ **No Account Required** - Just open and use
+✅ **Open Source** - Code is transparent
 
-Reset database:
+## 📈 Quality Tips
+
+1. **Best Results**: Documents with clear text, good lighting
+2. **Avoid**: Heavily damaged, very small text (<8pt)
+3. **Batch Processing**: Process 10-50 images at once for efficiency
+4. **File Size**: Smaller files process faster
+5. **Format**: PNG/BMP better than JPG (lossless)
+
+## 🔧 Advanced Configuration
+
+### Change Backend Port
 ```powershell
-rm backend/db.sqlite3
-python manage.py migrate
+python manage.py runserver 3000  # Default
+python manage.py runserver 8000  # Alternative
 ```
 
-## 🚀 Production Deployment
+### Change Frontend Port
+```powershell
+npm run dev -- -p 3001  # Custom port
+```
 
-1. Change SECRET_KEY in `backend/settings.py`
-2. Set DEBUG=False
-3. Update ALLOWED_HOSTS
-4. Configure CORS for your domain
-5. Use Gunicorn + Nginx
-6. Enable HTTPS
-7. Use PostgreSQL instead of SQLite
+### Disable Tesseract (Use OpenCV Only)
+In `enhance_pipeline.py`, comment out Tesseract import and it will fall back to OpenCV processing.
 
-## 📚 Resources
+## 📚 Dependencies
 
-- [Django Docs](https://docs.djangoproject.com/)
-- [Django REST Framework](https://www.django-rest-framework.org/)
-- [React Docs](https://react.dev/)
-- [OpenCV Docs](https://docs.opencv.org/)
-- [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)
+### Backend
+- Django 4.2+
+- Django REST Framework
+- OpenCV (cv2)
+- Pillow
+- pytesseract
+- doctr (optional)
+- Real-ESRGAN (optional)
+
+### Frontend
+- Next.js 14+
+- React 18+
+- TypeScript
+- TailwindCSS
+- Lucide Icons
+
+## 🚀 Deployment
+
+### Local Network
+1. Find your machine IP: `ipconfig` (Windows)
+2. Update `CORS_ALLOWED_ORIGINS` in settings.py
+3. Access from other machines: `http://<your-ip>:3001`
+
+### Production
+1. Use Gunicorn instead of Django dev server
+2. Set DEBUG=False in settings.py
+3. Configure proper CORS origins
+4. Use HTTPS with SSL certificate
+5. Deploy with Docker or cloud platform
+
+## 📝 License
+
+This project is open source and available for personal and commercial use.
+
+## 🤝 Contributing
+
+Found a bug or have a feature request? Feel free to open an issue!
 
 ---
 
-**Built for medical imaging professionals** 🏥✨
+**Made for document enhancement professionals** 📄✨
 
-**Ready?** Open http://localhost:3000
+**Ready to enhance?** Open http://localhost:3001
